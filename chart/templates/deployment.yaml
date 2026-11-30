@@ -14,6 +14,12 @@ spec:
     metadata:
       labels: {{ include "nerServer.selectorLabels" . | nindent 8 }}
     spec:
+      {{- with .Values.deployment.nodeSelector }}
+      nodeSelector: {{ toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.deployment.tolerations }}
+      tolerations: {{ toYaml . | nindent 8 }}
+      {{- end }}
       containers:
       - name: gpu-server
         image: "{{ .Values.deployment.image.registry }}/{{ .Values.deployment.image.name }}:{{ .Values.deployment.image.tag | default .Chart.AppVersion }}"
