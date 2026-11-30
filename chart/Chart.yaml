@@ -9,5 +9,5 @@ maintainers:
   - name: Sefaria
     email: dev@sefaria.org
 type: application
-version: 1.5.1-fixchart-default-t4.1
+version: 1.5.1
 appVersion: v1.12.1
