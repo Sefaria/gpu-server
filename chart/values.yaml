@@ -14,11 +14,11 @@ deployment:
       cpu: 500m
       memory: 3.8Gi
       nvidia.com/gpu: 1
-  # GPU servers always run on the P100 pool. Every GPU pool only carries GKE's nvidia.com/gpu taint (which GPU pods tolerate
-  # automatically), so without this a server can be scheduled onto the dev cluster's A100, which is reserved for ML training.
-  # The accelerator label is set by GKE on every GPU node, so this works in both the dev and prod clusters.
+  # GPU servers never run on the dev cluster's A100, which is reserved for ML training. Every GPU pool only carries GKE's
+  # nvidia.com/gpu taint (which GPU pods tolerate automatically), so a server without a nodeSelector can land there.
+  # The default is the dev T4 pool; prod sets nvidia-tesla-v100 (its reserved V100). GCP no longer offers P100s.
   nodeSelector:
-    cloud.google.com/gke-accelerator: nvidia-tesla-p100
+    cloud.google.com/gke-accelerator: nvidia-tesla-t4
   tolerations: []
 
 modelPaths:
