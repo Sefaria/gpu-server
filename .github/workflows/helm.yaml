@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - "chart/**"
+      - ".github/workflows/helm.yaml"
 
 jobs:
   publish:
