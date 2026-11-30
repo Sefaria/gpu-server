@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - "chart/**"
+      - ".github/workflows/helm.yaml"
 
 jobs:
   publish:
@@ -36,7 +37,7 @@ jobs:
           working_directory: ./chart
           semantic_version: 24.2.7
           extra_plugins: |
-            conventional-changelog-conventionalcommits
+            conventional-changelog-conventionalcommits@8
             semantic-release-monorepo
             @semantic-release/exec
             @semantic-release/git
