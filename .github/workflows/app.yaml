@@ -32,7 +32,7 @@ jobs:
           working_directory: ./app
           semantic_version: 24.2.7
           extra_plugins: |
-            conventional-changelog-conventionalcommits
+            conventional-changelog-conventionalcommits@8.0.0
             semantic-release-monorepo
             @semantic-release/github
             @semantic-release/release-notes-generator
