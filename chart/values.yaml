@@ -19,6 +19,31 @@ deployment:
   # The default is the dev T4 pool; prod sets nvidia-tesla-v100 (its reserved V100). GCP no longer offers P100s.
   nodeSelector:
     cloud.google.com/gke-accelerator: nvidia-tesla-t4
+  # Ready only once the models are loaded. gunicorn runs create_app() in its single sync worker, which takes 4 to 5 minutes
+  # to load the models from GCS; until then requests hang. Without this probe a rollout removes the old pod as soon as the
+  # new one starts, and the server answers nothing until loading finishes (about 6 minutes in prod on 2026-11-30).
+  # The worker answers nothing until create_app() returns, so any HTTP response proves the models are loaded. The app has no
+  # health route, so the probe GETs a path that does not exist: Flask's 404 never reaches the endpoints or their logging.
+  # failureThreshold is generous because the one worker cannot answer the probe while it serves a long bulk request,
+  # and with one replica an unready pod takes the service down.
+  readinessProbe:
+    exec:
+      command:
+        - python
+        - -c
+        - |
+          import sys, urllib.request, urllib.error
+          try:
+              urllib.request.urlopen("http://127.0.0.1:8000/readyz", timeout=4)
+          except urllib.error.HTTPError:
+              sys.exit(0)
+          except Exception:
+              sys.exit(1)
+    initialDelaySeconds: 60
+    periodSeconds: 10
+    timeoutSeconds: 5
+    failureThreshold: 12
+    successThreshold: 1
   tolerations: []
 
 modelPaths:
